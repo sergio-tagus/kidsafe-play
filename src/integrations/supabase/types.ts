@@ -21,6 +21,7 @@ export type Database = {
           parent_user_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_quota?: number
@@ -50,6 +51,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -83,17 +85,18 @@ export type Database = {
       channel_recommendations_cache: {
         Row: {
           generated_at: string
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           generated_at?: string
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
         Update: {
           generated_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -108,6 +111,7 @@ export type Database = {
           parent_user_id: string
           profile_name: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           avatar_emoji?: string
@@ -135,6 +139,7 @@ export type Database = {
           id: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           child_profile_id: string
           created_at?: string
@@ -166,6 +171,7 @@ export type Database = {
           started_at: string
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           created_at?: string
@@ -193,6 +199,7 @@ export type Database = {
           linked_user_id: string | null
           primary_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -219,6 +226,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           pin_hash: string
@@ -246,6 +254,7 @@ export type Database = {
           onboarding_status: string
           onboarding_step: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -278,6 +287,7 @@ export type Database = {
           resolved_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           child_profile_id: string
           created_at?: string
@@ -314,6 +324,7 @@ export type Database = {
           id: string
           minutes_watched: number
         }
+        ComputedFields: never
         Insert: {
           bonus_minutes?: number
           child_profile_id: string
@@ -348,6 +359,7 @@ export type Database = {
           parent_user_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_paused?: boolean
           created_at?: string
@@ -378,6 +390,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -405,6 +418,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -432,6 +446,7 @@ export type Database = {
           whitelist_channel_id: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -475,6 +490,7 @@ export type Database = {
           watched_at: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           child_profile_id: string
           id?: string
@@ -518,6 +534,7 @@ export type Database = {
           pending_updates_at: string | null
           youtube_channel_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category: string
@@ -572,6 +589,7 @@ export type Database = {
           updated_at: string
           whitelist_channel_id: string | null
         }
+        ComputedFields: never
         Insert: {
           calls?: number
           created_at?: string
@@ -617,6 +635,7 @@ export type Database = {
           units_used: number
           videos_imported: number
         }
+        ComputedFields: never
         Insert: {
           channels_processed?: number
           created_at?: string
