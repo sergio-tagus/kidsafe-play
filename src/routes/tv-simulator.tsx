@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { isLovableClient } from "@/lib/lovable-host";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Home, Undo2, Play, Rewind, FastForward, RotateCw } from "lucide-react";
 
@@ -28,7 +29,16 @@ function describe(el: Element | null | undefined) {
   return `<${el.tagName.toLowerCase()}${role ? ` role="${role}"` : ""}> ${label.slice(0, 60)}`;
 }
 
+/** Only in the Lovable preview: hidden on the published sites. */
 function TvSimulator() {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => setAllowed(isLovableClient()), []);
+  if (allowed === null) return null;
+  if (!allowed) return <div className="min-h-screen grid place-items-center text-muted-foreground">Página no disponible.</div>;
+  return <TvSimulatorInner />;
+}
+
+function TvSimulatorInner() {
   const frame = useRef<HTMLIFrameElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [res, setRes] = useState<Res>("1080p");

@@ -36,7 +36,6 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { handleParentActionError } from "@/lib/parent-locked";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { useIsSuperAdmin } from "@/hooks/use-superadmin";
 
 export const Route = createFileRoute("/_authenticated/parent/whitelist/")({
   component: WhitelistPage,
@@ -47,11 +46,11 @@ function WhitelistPage() {
   const qc = useQueryClient();
   const listFn = useServerFn(listWhitelistChannels);
   const upsertFn = useServerFn(upsertWhitelistChannel);
-  const manualAddFn = useServerFn(manualAddWhitelistChannel);
+  const manualAddFn = useServerFn(manualAddWhitelistChannel) as any;
   const delFn = useServerFn(deleteWhitelistChannel);
   const previewFn = useServerFn(previewChannelFromUrl);
   const importFn = useServerFn(importChannelFromUrl);
-  const refreshFn = useServerFn(refreshChannelVideos);
+  const refreshFn = useServerFn(refreshChannelVideos) as any;
   const updateCatFn = useServerFn(updateChannelCategory);
   const updateLangFn = useServerFn(updateChannelLanguage);
   const catsFn = useServerFn(listCategories);
@@ -59,7 +58,8 @@ function WhitelistPage() {
   const previewUpdateFn = useServerFn(previewChannelUpdate);
   const applyUpdateFn = useServerFn(applyChannelUpdate);
   const dismissUpdatesFn = useServerFn(dismissPendingUpdates);
-  const { isSuperAdmin } = useIsSuperAdmin();
+  // Channel actions that spend YouTube quota now live in the platform console (/plataforma).
+  const isSuperAdmin = false as boolean;
 
   const { data: channels = [] } = useQuery({ queryKey: ["wl"], queryFn: () => listFn() });
   const { data: categories = [] } = useQuery<any[]>({ queryKey: ["categories"], queryFn: () => catsFn() as any });
@@ -140,8 +140,8 @@ function WhitelistPage() {
   const [manualForm, setManualForm] = useState<any>(null);
 
   // ---- bulk update ----
-  const bulkFn = useServerFn(bulkUpdateChannel);
-  const logBulkFn = useServerFn(logBulkSyncRun);
+  const bulkFn = useServerFn(bulkUpdateChannel) as any;
+  const logBulkFn = useServerFn(logBulkSyncRun) as any;
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkMode, setBulkMode] = useState<"review" | "auto">("review");
   const [bulkRunning, setBulkRunning] = useState(false);

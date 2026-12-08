@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getParentStats } from "@/lib/kids.functions";
-import { getSyncSettings, upsertSyncSettings } from "@/lib/sync.functions";
 import { listCategories } from "@/lib/categories.functions";
 import { ParentShell } from "@/components/parent-shell";
 import { OnboardingResumeBanner } from "@/components/onboarding-tour";
@@ -14,7 +13,6 @@ import { useEffect, useState } from "react";
 import { getForcedResolution, setForcedResolution, readDisplayInfo, type ForcedResolution } from "@/lib/display-scale";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from "recharts";
 import { toast } from "sonner";
-import { useIsSuperAdmin } from "@/hooks/use-superadmin";
 
 export const Route = createFileRoute("/_authenticated/parent/")({
   component: ParentDashboard,
@@ -133,59 +131,7 @@ function ParentDashboard() {
       </Card>
 
       <DisplayCard />
-      <SyncSettingsCard />
     </ParentShell>
-  );
-}
-
-function SyncSettingsCard() {
-  const { t } = useI18n();
-  const qc = useQueryClient();
-  const { isSuperAdmin } = useIsSuperAdmin();
-  const getFn = useServerFn(getSyncSettings);
-  const saveFn = useServerFn(upsertSyncSettings);
-  const { data: s } = useQuery({
-    queryKey: ["sync-settings"],
-    queryFn: () => getFn(),
-    enabled: isSuperAdmin,
-  });
-  const freq = s?.frequency ?? "biweekly";
-
-  const save = async (v: string) => {
-    try {
-      await saveFn({ data: { frequency: v as any } });
-      toast.success(t("parent.syncSaved"));
-      qc.invalidateQueries({ queryKey: ["sync-settings"] });
-    } catch (e: any) {
-      toast.error(e.message ?? "Error");
-    }
-  };
-
-  if (!isSuperAdmin) return null;
-
-  return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle>{t("parent.syncSettings")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground mb-4">{t("parent.syncDesc")}</p>
-        <Select value={freq} onValueChange={save}>
-          <SelectTrigger className="w-full sm:w-72 rounded-xl"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="off">{t("parent.syncOff")}</SelectItem>
-            <SelectItem value="biweekly">{t("parent.syncBiweekly")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {(s as any)?.auto_paused && (
-          <div className="text-xs text-amber-600 mt-3">{t("parent.syncPaused")}</div>
-        )}
-        <div className="text-xs text-muted-foreground mt-3">
-          {t("parent.syncLastRun")}:{" "}
-          {s?.last_run_at ? new Date(s.last_run_at).toLocaleString() : t("parent.syncNever")}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 

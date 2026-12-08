@@ -12,10 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PlataformaRouteImport } from './routes/plataforma'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TvSimulatorRouteImport } from './routes/tv-simulator'
 import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
 import { Route as AuthenticatedTvLinkRouteImport } from './routes/_authenticated/tv-link'
+import { Route as PlataformaConsoleRouteImport } from './routes/plataforma/_console'
+import { Route as PlataformaInvitacionRouteImport } from './routes/plataforma/invitacion'
+import { Route as PlataformaLoginRouteImport } from './routes/plataforma/login'
+import { Route as PlataformaMfaRouteImport } from './routes/plataforma/mfa'
 import { Route as AuthenticatedParentIndexRouteImport } from './routes/_authenticated/parent/index'
 import { Route as AuthenticatedParentCategoriesRouteImport } from './routes/_authenticated/parent/categories'
 import { Route as AuthenticatedParentChildrenRouteImport } from './routes/_authenticated/parent/children'
@@ -24,6 +29,9 @@ import { Route as AuthenticatedParentHistoryRouteImport } from './routes/_authen
 import { Route as AuthenticatedParentLinkedAccountsRouteImport } from './routes/_authenticated/parent/linked-accounts'
 import { Route as AuthenticatedParentResetPinRouteImport } from './routes/_authenticated/parent/reset-pin'
 import { Route as AuthenticatedParentUnlockRouteImport } from './routes/_authenticated/parent/unlock'
+import { Route as PlataformaConsoleIndexRouteImport } from './routes/plataforma/_console/index'
+import { Route as PlataformaConsoleCuotaRouteImport } from './routes/plataforma/_console/cuota'
+import { Route as PlataformaConsolePersonalRouteImport } from './routes/plataforma/_console/personal'
 import { Route as AuthenticatedKidsChildIdIndexRouteImport } from './routes/_authenticated/kids/$childId/index'
 import { Route as AuthenticatedKidsChildIdFavoritesRouteImport } from './routes/_authenticated/kids/$childId/favorites'
 import { Route as AuthenticatedKidsChildIdHistoryRouteImport } from './routes/_authenticated/kids/$childId/history'
@@ -31,6 +39,10 @@ import { Route as AuthenticatedKidsChildIdSearchRouteImport } from './routes/_au
 import { Route as AuthenticatedParentWhitelistIndexRouteImport } from './routes/_authenticated/parent/whitelist/index'
 import { Route as AuthenticatedParentWhitelistChannelIdRouteImport } from './routes/_authenticated/parent/whitelist/$channelId'
 import { Route as ApiPublicHooksSyncWhitelistRouteImport } from './routes/api/public/hooks/sync-whitelist'
+import { Route as PlataformaConsoleFamiliasIndexRouteImport } from './routes/plataforma/_console/familias.index'
+import { Route as PlataformaConsoleFamiliasFamilyIdRouteImport } from './routes/plataforma/_console/familias.$familyId'
+import { Route as PlataformaConsoleSoporteIndexRouteImport } from './routes/plataforma/_console/soporte.index'
+import { Route as PlataformaConsoleSoporteFamilyIdRouteImport } from './routes/plataforma/_console/soporte.$familyId'
 import { Route as AuthenticatedKidsChildIdCategoriesIndexRouteImport } from './routes/_authenticated/kids/$childId/categories/index'
 import { Route as AuthenticatedKidsChildIdCategoriesCategoryRouteImport } from './routes/_authenticated/kids/$childId/categories/$category'
 import { Route as AuthenticatedKidsChildIdChannelsIndexRouteImport } from './routes/_authenticated/kids/$childId/channels/index'
@@ -49,6 +61,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaRoute = PlataformaRouteImport.update({
+  id: '/plataforma',
+  path: '/plataforma',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -71,6 +88,25 @@ const AuthenticatedTvLinkRoute = AuthenticatedTvLinkRouteImport.update({
   id: '/tv-link',
   path: '/tv-link',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const PlataformaConsoleRoute = PlataformaConsoleRouteImport.update({
+  id: '/_console',
+  getParentRoute: () => PlataformaRoute,
+} as any)
+const PlataformaInvitacionRoute = PlataformaInvitacionRouteImport.update({
+  id: '/invitacion',
+  path: '/invitacion',
+  getParentRoute: () => PlataformaRoute,
+} as any)
+const PlataformaLoginRoute = PlataformaLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PlataformaRoute,
+} as any)
+const PlataformaMfaRoute = PlataformaMfaRouteImport.update({
+  id: '/mfa',
+  path: '/mfa',
+  getParentRoute: () => PlataformaRoute,
 } as any)
 const AuthenticatedParentIndexRoute =
   AuthenticatedParentIndexRouteImport.update({
@@ -120,6 +156,22 @@ const AuthenticatedParentUnlockRoute =
     path: '/unlock',
     getParentRoute: () => AuthenticatedParentRouteRoute,
   } as any)
+const PlataformaConsoleIndexRoute = PlataformaConsoleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlataformaConsoleRoute,
+} as any)
+const PlataformaConsoleCuotaRoute = PlataformaConsoleCuotaRouteImport.update({
+  id: '/cuota',
+  path: '/cuota',
+  getParentRoute: () => PlataformaConsoleRoute,
+} as any)
+const PlataformaConsolePersonalRoute =
+  PlataformaConsolePersonalRouteImport.update({
+    id: '/personal',
+    path: '/personal',
+    getParentRoute: () => PlataformaConsoleRoute,
+  } as any)
 const AuthenticatedKidsChildIdIndexRoute =
   AuthenticatedKidsChildIdIndexRouteImport.update({
     id: '/kids/$childId/',
@@ -162,6 +214,30 @@ const ApiPublicHooksSyncWhitelistRoute =
     path: '/api/public/hooks/sync-whitelist',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlataformaConsoleFamiliasIndexRoute =
+  PlataformaConsoleFamiliasIndexRouteImport.update({
+    id: '/familias/',
+    path: '/familias/',
+    getParentRoute: () => PlataformaConsoleRoute,
+  } as any)
+const PlataformaConsoleFamiliasFamilyIdRoute =
+  PlataformaConsoleFamiliasFamilyIdRouteImport.update({
+    id: '/familias/$familyId',
+    path: '/familias/$familyId',
+    getParentRoute: () => PlataformaConsoleRoute,
+  } as any)
+const PlataformaConsoleSoporteIndexRoute =
+  PlataformaConsoleSoporteIndexRouteImport.update({
+    id: '/soporte/',
+    path: '/soporte/',
+    getParentRoute: () => PlataformaConsoleRoute,
+  } as any)
+const PlataformaConsoleSoporteFamilyIdRoute =
+  PlataformaConsoleSoporteFamilyIdRouteImport.update({
+    id: '/soporte/$familyId',
+    path: '/soporte/$familyId',
+    getParentRoute: () => PlataformaConsoleRoute,
+  } as any)
 const AuthenticatedKidsChildIdCategoriesIndexRoute =
   AuthenticatedKidsChildIdCategoriesIndexRouteImport.update({
     id: '/kids/$childId/categories/',
@@ -196,10 +272,14 @@ const AuthenticatedKidsChildIdWatchVideoIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/plataforma': typeof PlataformaRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/tv-simulator': typeof TvSimulatorRoute
   '/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/tv-link': typeof AuthenticatedTvLinkRoute
+  '/plataforma/invitacion': typeof PlataformaInvitacionRoute
+  '/plataforma/login': typeof PlataformaLoginRoute
+  '/plataforma/mfa': typeof PlataformaMfaRoute
   '/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
   '/parent/family': typeof AuthenticatedParentFamilyRoute
@@ -207,14 +287,21 @@ export interface FileRoutesByFullPath {
   '/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/parent/unlock': typeof AuthenticatedParentUnlockRoute
+  '/plataforma/cuota': typeof PlataformaConsoleCuotaRoute
+  '/plataforma/personal': typeof PlataformaConsolePersonalRoute
   '/parent/': typeof AuthenticatedParentIndexRoute
+  '/plataforma/': typeof PlataformaConsoleIndexRoute
   '/kids/$childId/favorites': typeof AuthenticatedKidsChildIdFavoritesRoute
   '/kids/$childId/history': typeof AuthenticatedKidsChildIdHistoryRoute
   '/kids/$childId/search': typeof AuthenticatedKidsChildIdSearchRoute
   '/parent/whitelist/$channelId': typeof AuthenticatedParentWhitelistChannelIdRoute
   '/api/public/hooks/sync-whitelist': typeof ApiPublicHooksSyncWhitelistRoute
+  '/plataforma/familias/$familyId': typeof PlataformaConsoleFamiliasFamilyIdRoute
+  '/plataforma/soporte/$familyId': typeof PlataformaConsoleSoporteFamilyIdRoute
   '/kids/$childId/': typeof AuthenticatedKidsChildIdIndexRoute
   '/parent/whitelist/': typeof AuthenticatedParentWhitelistIndexRoute
+  '/plataforma/familias/': typeof PlataformaConsoleFamiliasIndexRoute
+  '/plataforma/soporte/': typeof PlataformaConsoleSoporteIndexRoute
   '/kids/$childId/categories/$category': typeof AuthenticatedKidsChildIdCategoriesCategoryRoute
   '/kids/$childId/channels/$channelId': typeof AuthenticatedKidsChildIdChannelsChannelIdRoute
   '/kids/$childId/watch/$videoId': typeof AuthenticatedKidsChildIdWatchVideoIdRoute
@@ -224,9 +311,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/plataforma': typeof PlataformaConsoleIndexRoute
   '/privacy': typeof PrivacyRoute
   '/tv-simulator': typeof TvSimulatorRoute
   '/tv-link': typeof AuthenticatedTvLinkRoute
+  '/plataforma/invitacion': typeof PlataformaInvitacionRoute
+  '/plataforma/login': typeof PlataformaLoginRoute
+  '/plataforma/mfa': typeof PlataformaMfaRoute
   '/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
   '/parent/family': typeof AuthenticatedParentFamilyRoute
@@ -234,14 +325,20 @@ export interface FileRoutesByTo {
   '/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/parent/unlock': typeof AuthenticatedParentUnlockRoute
+  '/plataforma/cuota': typeof PlataformaConsoleCuotaRoute
+  '/plataforma/personal': typeof PlataformaConsolePersonalRoute
   '/parent': typeof AuthenticatedParentIndexRoute
   '/kids/$childId/favorites': typeof AuthenticatedKidsChildIdFavoritesRoute
   '/kids/$childId/history': typeof AuthenticatedKidsChildIdHistoryRoute
   '/kids/$childId/search': typeof AuthenticatedKidsChildIdSearchRoute
   '/parent/whitelist/$channelId': typeof AuthenticatedParentWhitelistChannelIdRoute
   '/api/public/hooks/sync-whitelist': typeof ApiPublicHooksSyncWhitelistRoute
+  '/plataforma/familias/$familyId': typeof PlataformaConsoleFamiliasFamilyIdRoute
+  '/plataforma/soporte/$familyId': typeof PlataformaConsoleSoporteFamilyIdRoute
   '/kids/$childId': typeof AuthenticatedKidsChildIdIndexRoute
   '/parent/whitelist': typeof AuthenticatedParentWhitelistIndexRoute
+  '/plataforma/familias': typeof PlataformaConsoleFamiliasIndexRoute
+  '/plataforma/soporte': typeof PlataformaConsoleSoporteIndexRoute
   '/kids/$childId/categories/$category': typeof AuthenticatedKidsChildIdCategoriesCategoryRoute
   '/kids/$childId/channels/$channelId': typeof AuthenticatedKidsChildIdChannelsChannelIdRoute
   '/kids/$childId/watch/$videoId': typeof AuthenticatedKidsChildIdWatchVideoIdRoute
@@ -253,10 +350,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/plataforma': typeof PlataformaRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/tv-simulator': typeof TvSimulatorRoute
   '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/_authenticated/tv-link': typeof AuthenticatedTvLinkRoute
+  '/plataforma/_console': typeof PlataformaConsoleRouteWithChildren
+  '/plataforma/invitacion': typeof PlataformaInvitacionRoute
+  '/plataforma/login': typeof PlataformaLoginRoute
+  '/plataforma/mfa': typeof PlataformaMfaRoute
   '/_authenticated/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/_authenticated/parent/children': typeof AuthenticatedParentChildrenRoute
   '/_authenticated/parent/family': typeof AuthenticatedParentFamilyRoute
@@ -264,14 +366,21 @@ export interface FileRoutesById {
   '/_authenticated/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/_authenticated/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/_authenticated/parent/unlock': typeof AuthenticatedParentUnlockRoute
+  '/plataforma/_console/cuota': typeof PlataformaConsoleCuotaRoute
+  '/plataforma/_console/personal': typeof PlataformaConsolePersonalRoute
   '/_authenticated/parent/': typeof AuthenticatedParentIndexRoute
+  '/plataforma/_console/': typeof PlataformaConsoleIndexRoute
   '/_authenticated/kids/$childId/favorites': typeof AuthenticatedKidsChildIdFavoritesRoute
   '/_authenticated/kids/$childId/history': typeof AuthenticatedKidsChildIdHistoryRoute
   '/_authenticated/kids/$childId/search': typeof AuthenticatedKidsChildIdSearchRoute
   '/_authenticated/parent/whitelist/$channelId': typeof AuthenticatedParentWhitelistChannelIdRoute
   '/api/public/hooks/sync-whitelist': typeof ApiPublicHooksSyncWhitelistRoute
+  '/plataforma/_console/familias/$familyId': typeof PlataformaConsoleFamiliasFamilyIdRoute
+  '/plataforma/_console/soporte/$familyId': typeof PlataformaConsoleSoporteFamilyIdRoute
   '/_authenticated/kids/$childId/': typeof AuthenticatedKidsChildIdIndexRoute
   '/_authenticated/parent/whitelist/': typeof AuthenticatedParentWhitelistIndexRoute
+  '/plataforma/_console/familias/': typeof PlataformaConsoleFamiliasIndexRoute
+  '/plataforma/_console/soporte/': typeof PlataformaConsoleSoporteIndexRoute
   '/_authenticated/kids/$childId/categories/$category': typeof AuthenticatedKidsChildIdCategoriesCategoryRoute
   '/_authenticated/kids/$childId/channels/$channelId': typeof AuthenticatedKidsChildIdChannelsChannelIdRoute
   '/_authenticated/kids/$childId/watch/$videoId': typeof AuthenticatedKidsChildIdWatchVideoIdRoute
@@ -283,10 +392,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/plataforma'
     | '/privacy'
     | '/tv-simulator'
     | '/parent'
     | '/tv-link'
+    | '/plataforma/invitacion'
+    | '/plataforma/login'
+    | '/plataforma/mfa'
     | '/parent/categories'
     | '/parent/children'
     | '/parent/family'
@@ -294,14 +407,21 @@ export interface FileRouteTypes {
     | '/parent/linked-accounts'
     | '/parent/reset-pin'
     | '/parent/unlock'
+    | '/plataforma/cuota'
+    | '/plataforma/personal'
     | '/parent/'
+    | '/plataforma/'
     | '/kids/$childId/favorites'
     | '/kids/$childId/history'
     | '/kids/$childId/search'
     | '/parent/whitelist/$channelId'
     | '/api/public/hooks/sync-whitelist'
+    | '/plataforma/familias/$familyId'
+    | '/plataforma/soporte/$familyId'
     | '/kids/$childId/'
     | '/parent/whitelist/'
+    | '/plataforma/familias/'
+    | '/plataforma/soporte/'
     | '/kids/$childId/categories/$category'
     | '/kids/$childId/channels/$channelId'
     | '/kids/$childId/watch/$videoId'
@@ -311,9 +431,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/plataforma'
     | '/privacy'
     | '/tv-simulator'
     | '/tv-link'
+    | '/plataforma/invitacion'
+    | '/plataforma/login'
+    | '/plataforma/mfa'
     | '/parent/categories'
     | '/parent/children'
     | '/parent/family'
@@ -321,14 +445,20 @@ export interface FileRouteTypes {
     | '/parent/linked-accounts'
     | '/parent/reset-pin'
     | '/parent/unlock'
+    | '/plataforma/cuota'
+    | '/plataforma/personal'
     | '/parent'
     | '/kids/$childId/favorites'
     | '/kids/$childId/history'
     | '/kids/$childId/search'
     | '/parent/whitelist/$channelId'
     | '/api/public/hooks/sync-whitelist'
+    | '/plataforma/familias/$familyId'
+    | '/plataforma/soporte/$familyId'
     | '/kids/$childId'
     | '/parent/whitelist'
+    | '/plataforma/familias'
+    | '/plataforma/soporte'
     | '/kids/$childId/categories/$category'
     | '/kids/$childId/channels/$channelId'
     | '/kids/$childId/watch/$videoId'
@@ -339,10 +469,15 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/plataforma'
     | '/privacy'
     | '/tv-simulator'
     | '/_authenticated/parent'
     | '/_authenticated/tv-link'
+    | '/plataforma/_console'
+    | '/plataforma/invitacion'
+    | '/plataforma/login'
+    | '/plataforma/mfa'
     | '/_authenticated/parent/categories'
     | '/_authenticated/parent/children'
     | '/_authenticated/parent/family'
@@ -350,14 +485,21 @@ export interface FileRouteTypes {
     | '/_authenticated/parent/linked-accounts'
     | '/_authenticated/parent/reset-pin'
     | '/_authenticated/parent/unlock'
+    | '/plataforma/_console/cuota'
+    | '/plataforma/_console/personal'
     | '/_authenticated/parent/'
+    | '/plataforma/_console/'
     | '/_authenticated/kids/$childId/favorites'
     | '/_authenticated/kids/$childId/history'
     | '/_authenticated/kids/$childId/search'
     | '/_authenticated/parent/whitelist/$channelId'
     | '/api/public/hooks/sync-whitelist'
+    | '/plataforma/_console/familias/$familyId'
+    | '/plataforma/_console/soporte/$familyId'
     | '/_authenticated/kids/$childId/'
     | '/_authenticated/parent/whitelist/'
+    | '/plataforma/_console/familias/'
+    | '/plataforma/_console/soporte/'
     | '/_authenticated/kids/$childId/categories/$category'
     | '/_authenticated/kids/$childId/channels/$channelId'
     | '/_authenticated/kids/$childId/watch/$videoId'
@@ -369,6 +511,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PlataformaRoute: typeof PlataformaRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   TvSimulatorRoute: typeof TvSimulatorRoute
   ApiPublicHooksSyncWhitelistRoute: typeof ApiPublicHooksSyncWhitelistRoute
@@ -395,6 +538,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma': {
+      id: '/plataforma'
+      path: '/plataforma'
+      fullPath: '/plataforma'
+      preLoaderRoute: typeof PlataformaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -424,6 +574,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/tv-link'
       preLoaderRoute: typeof AuthenticatedTvLinkRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/plataforma/_console': {
+      id: '/plataforma/_console'
+      path: ''
+      fullPath: '/plataforma'
+      preLoaderRoute: typeof PlataformaConsoleRouteImport
+      parentRoute: typeof PlataformaRoute
+    }
+    '/plataforma/invitacion': {
+      id: '/plataforma/invitacion'
+      path: '/invitacion'
+      fullPath: '/plataforma/invitacion'
+      preLoaderRoute: typeof PlataformaInvitacionRouteImport
+      parentRoute: typeof PlataformaRoute
+    }
+    '/plataforma/login': {
+      id: '/plataforma/login'
+      path: '/login'
+      fullPath: '/plataforma/login'
+      preLoaderRoute: typeof PlataformaLoginRouteImport
+      parentRoute: typeof PlataformaRoute
+    }
+    '/plataforma/mfa': {
+      id: '/plataforma/mfa'
+      path: '/mfa'
+      fullPath: '/plataforma/mfa'
+      preLoaderRoute: typeof PlataformaMfaRouteImport
+      parentRoute: typeof PlataformaRoute
     }
     '/_authenticated/parent/': {
       id: '/_authenticated/parent/'
@@ -481,6 +659,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParentUnlockRouteImport
       parentRoute: typeof AuthenticatedParentRouteRoute
     }
+    '/plataforma/_console/': {
+      id: '/plataforma/_console/'
+      path: '/'
+      fullPath: '/plataforma/'
+      preLoaderRoute: typeof PlataformaConsoleIndexRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
+    '/plataforma/_console/cuota': {
+      id: '/plataforma/_console/cuota'
+      path: '/cuota'
+      fullPath: '/plataforma/cuota'
+      preLoaderRoute: typeof PlataformaConsoleCuotaRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
+    '/plataforma/_console/personal': {
+      id: '/plataforma/_console/personal'
+      path: '/personal'
+      fullPath: '/plataforma/personal'
+      preLoaderRoute: typeof PlataformaConsolePersonalRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
     '/_authenticated/kids/$childId/': {
       id: '/_authenticated/kids/$childId/'
       path: '/kids/$childId'
@@ -529,6 +728,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/hooks/sync-whitelist'
       preLoaderRoute: typeof ApiPublicHooksSyncWhitelistRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/plataforma/_console/familias/': {
+      id: '/plataforma/_console/familias/'
+      path: '/familias'
+      fullPath: '/plataforma/familias/'
+      preLoaderRoute: typeof PlataformaConsoleFamiliasIndexRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
+    '/plataforma/_console/familias/$familyId': {
+      id: '/plataforma/_console/familias/$familyId'
+      path: '/familias/$familyId'
+      fullPath: '/plataforma/familias/$familyId'
+      preLoaderRoute: typeof PlataformaConsoleFamiliasFamilyIdRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
+    '/plataforma/_console/soporte/': {
+      id: '/plataforma/_console/soporte/'
+      path: '/soporte'
+      fullPath: '/plataforma/soporte/'
+      preLoaderRoute: typeof PlataformaConsoleSoporteIndexRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
+    }
+    '/plataforma/_console/soporte/$familyId': {
+      id: '/plataforma/_console/soporte/$familyId'
+      path: '/soporte/$familyId'
+      fullPath: '/plataforma/soporte/$familyId'
+      preLoaderRoute: typeof PlataformaConsoleSoporteFamilyIdRouteImport
+      parentRoute: typeof PlataformaConsoleRoute
     }
     '/_authenticated/kids/$childId/categories/': {
       id: '/_authenticated/kids/$childId/categories/'
@@ -640,10 +867,53 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PlataformaConsoleRouteChildren {
+  PlataformaConsoleCuotaRoute: typeof PlataformaConsoleCuotaRoute
+  PlataformaConsolePersonalRoute: typeof PlataformaConsolePersonalRoute
+  PlataformaConsoleIndexRoute: typeof PlataformaConsoleIndexRoute
+  PlataformaConsoleFamiliasFamilyIdRoute: typeof PlataformaConsoleFamiliasFamilyIdRoute
+  PlataformaConsoleSoporteFamilyIdRoute: typeof PlataformaConsoleSoporteFamilyIdRoute
+  PlataformaConsoleFamiliasIndexRoute: typeof PlataformaConsoleFamiliasIndexRoute
+  PlataformaConsoleSoporteIndexRoute: typeof PlataformaConsoleSoporteIndexRoute
+}
+
+const PlataformaConsoleRouteChildren: PlataformaConsoleRouteChildren = {
+  PlataformaConsoleCuotaRoute: PlataformaConsoleCuotaRoute,
+  PlataformaConsolePersonalRoute: PlataformaConsolePersonalRoute,
+  PlataformaConsoleIndexRoute: PlataformaConsoleIndexRoute,
+  PlataformaConsoleFamiliasFamilyIdRoute:
+    PlataformaConsoleFamiliasFamilyIdRoute,
+  PlataformaConsoleSoporteFamilyIdRoute: PlataformaConsoleSoporteFamilyIdRoute,
+  PlataformaConsoleFamiliasIndexRoute: PlataformaConsoleFamiliasIndexRoute,
+  PlataformaConsoleSoporteIndexRoute: PlataformaConsoleSoporteIndexRoute,
+}
+
+const PlataformaConsoleRouteWithChildren =
+  PlataformaConsoleRoute._addFileChildren(PlataformaConsoleRouteChildren)
+
+interface PlataformaRouteChildren {
+  PlataformaConsoleRoute: typeof PlataformaConsoleRouteWithChildren
+  PlataformaInvitacionRoute: typeof PlataformaInvitacionRoute
+  PlataformaLoginRoute: typeof PlataformaLoginRoute
+  PlataformaMfaRoute: typeof PlataformaMfaRoute
+}
+
+const PlataformaRouteChildren: PlataformaRouteChildren = {
+  PlataformaConsoleRoute: PlataformaConsoleRouteWithChildren,
+  PlataformaInvitacionRoute: PlataformaInvitacionRoute,
+  PlataformaLoginRoute: PlataformaLoginRoute,
+  PlataformaMfaRoute: PlataformaMfaRoute,
+}
+
+const PlataformaRouteWithChildren = PlataformaRoute._addFileChildren(
+  PlataformaRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PlataformaRoute: PlataformaRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   TvSimulatorRoute: TvSimulatorRoute,
   ApiPublicHooksSyncWhitelistRoute: ApiPublicHooksSyncWhitelistRoute,
