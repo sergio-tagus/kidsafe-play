@@ -39,7 +39,7 @@ Esta fase no amplía ningún acceso. Funciones que hoy usan `requireSuperAdmin` 
 
 Comprobado en el código: el panel de padres ya oculta a los padres normales los botones de «Añadir manualmente», «Actualizar vídeos», la actualización masiva y la tarjeta de sincronización automática; solo los ve el superadmin. Ningún padre pierde algo que use hoy. Sigue disponible para todos los padres el alta normal de canales (con importación inicial), que no cambia.
 
-Punto a decidir al construir: estas cinco acciones trabajan sobre los canales de una familia concreta. En la consola se ejecutarán sobre la familia elegida en «Familias», tocando solo canales y vídeos (nunca perfiles ni historial), con motivo obligatorio y registro en `platform_access_log`. Si prefieres que también exijan una concesión de soporte vigente, dímelo.
+Decidido: en la consola, estas cinco acciones se ejecutan sobre la familia elegida en «Familias» sin necesidad de concesión de soporte, con motivo obligatorio, registro en `platform_access_log` y tocando solo canales y vídeos (nunca perfiles ni historial).
 
 ## 3. Consola y panel de padres (commit 3)
 - Sin registro público: el owner de plataforma da de alta a personal por email en «Personal»; el servidor crea la cuenta y envía una invitación para fijar contraseña. Primera entrada: `/plataforma/invitacion` (fijar contraseña) → `/plataforma/mfa` (alta TOTP obligatoria).
@@ -70,13 +70,17 @@ Pruebas en la vista previa, antes de publicar:
 2. Web, adulto: Google con el email vinculado → ve los mismos perfiles, canales e historial; puede editarlos; el servidor rechaza PIN, invitar/quitar, borrar cuenta, transferir y soporte (prueba llamando a cada función).
 3. TV/Android con QR: código aprobado desde el móvil del titular y luego desde el móvil del adulto → ambos ven la familia en la TV.
 4. Comparar la huella de datos de ambos antes y después.
-Qué ve un adulto que ya tenía la app abierta en la TV: su sesión actual es la del titular, así que sigue funcionando igual hasta que cierre sesión o caduque; no pierde nada. La próxima vez que vincule la TV con QR desde su móvil, la TV entrará con su propia cuenta de adulto. No forzaré el cierre de esas sesiones; si prefieres cerrarlas al publicar, se puede añadir.
+Sesiones antiguas: al publicar se cierran las sesiones de adultos que hoy usan la sesión del titular, para que vuelvan a entrar con su propia cuenta.
+- Cómo: esas sesiones se crearon con un enlace mágico (método «magiclink/otp» en el token), mientras que el titular entra con Google (método «oauth»). Se guarda una fecha de corte (la de publicación). El servidor rechaza, en cuentas titulares con adultos vinculados, los tokens de enlace mágico emitidos antes del corte, y la app cierra la sesión solo en ese dispositivo y muestra «Vuelve a entrar con tu cuenta».
+- El titular no pierde su sesión: sus sesiones de Google y las de su TV aprobadas por QR desde su propio móvil siguen activas. No se borra nada en las tablas internas de inicio de sesión.
+- Caso límite: si el titular entró con un enlace mágico propio (recuperación de PIN) antes del corte, esa sesión también se cierra y basta con volver a entrar con Google.
+- Las sesiones de TV por QR de un adulto que hoy abren la cuenta del titular también son de enlace mágico, así que se cierran igual; el adulto vuelve a vincular la TV con QR desde su móvil.
 
 ## Riesgos
 - Cambiar `parent_user_id = auth.uid()` por familia en RLS y servidor: es el mayor riesgo; se mitiga con la huella y aplicándolo primero en servidor (las RLS añaden acceso de miembros, no lo quitan).
 - MFA: si se pierde el dispositivo TOTP del único owner, no hay recuperación automática; por eso conviene crear pronto una segunda cuenta owner.
 - La app TV/Android usa el panel de padres publicado: hay que publicar tras el commit 3.
-- Adultos con sesión propia: ver la sección de pruebas; las sesiones antiguas del titular en la TV de un adulto siguen vivas.
+- Adultos con sesión propia: ver la sección de pruebas; el cierre de sesiones antiguas se prueba con una sesión de enlace mágico anterior al corte.
 - Bloqueo de contraseña para padres: si falla, un padre podría acabar con una cuenta de contraseña; se prueba intentando entrar como padre con contraseña.
 
 ## Cómo comprobar y revertir
