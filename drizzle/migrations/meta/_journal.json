@@ -64,6 +64,13 @@
       "when": 1796726207432,
       "tag": "0008_family_membership_on_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796726324271,
+      "tag": "0009_claim_family_invite",
+      "breakpoints": true
     }
   ]
 }

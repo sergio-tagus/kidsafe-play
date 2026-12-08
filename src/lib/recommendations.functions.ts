@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 
 export type ChannelRecommendation = {
   channel_name: string;
@@ -64,7 +64,7 @@ async function callGemini(prompt: string): Promise<ChannelRecommendation[]> {
 }
 
 export const recommendChannels = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) =>
     z.object({ lang: z.enum(["es", "en", "pt"]).default("es"), force: z.boolean().default(false) }).parse(d ?? {}),
   )

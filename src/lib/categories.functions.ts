@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 import { requireParentUnlocked } from "@/lib/parent-unlock";
 
 const slugRegex = /^[a-z0-9][a-z0-9-]{1,40}$/;
 
 export const listCategories = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("categories")
@@ -18,7 +18,7 @@ export const listCategories = createServerFn({ method: "GET" })
   });
 
 export const listCategoriesWithCounts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const [catsRes, wlRes] = await Promise.all([
       context.supabase
@@ -40,7 +40,7 @@ export const listCategoriesWithCounts = createServerFn({ method: "GET" })
   });
 
 export const listCategoriesWithContent = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data: wl, error: wlErr } = await context.supabase
       .from("whitelist_channels")

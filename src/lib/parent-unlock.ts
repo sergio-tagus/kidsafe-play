@@ -1,8 +1,8 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 
 /**
- * Server-side parent-PIN gate. Chain AFTER requireSupabaseAuth.
+ * Server-side parent-PIN gate. Chain AFTER requireFamily.
  *
  * Rule:
  *  - If the user has never set a PIN, allow (initial setup / no gate configured).
@@ -11,7 +11,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * unlocked_until is refreshed by verifyPin/setPin (see pin.functions.ts).
  */
 export const requireParentUnlocked = createMiddleware({ type: "function" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .server(async ({ next, context }) => {
     const { data, error } = await context.supabase
       .from("parent_pins")

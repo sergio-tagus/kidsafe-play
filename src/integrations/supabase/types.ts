@@ -819,6 +819,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_family_invite: {
+        Args: { _email: string; _user: string }
+        Returns: string
+      }
       effective_family_id: { Args: { _user: string }; Returns: string }
       has_platform_level: {
         Args: { _min_level: string; _user_id: string }

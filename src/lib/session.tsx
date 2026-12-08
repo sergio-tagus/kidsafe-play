@@ -2,8 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import { touchActivity } from "@/lib/sync.functions";
-import { isImpersonating } from "@/lib/impersonation";
-import { resolveLinkedLogin } from "@/lib/linked-accounts.functions";
+import { getFamilyMe } from "@/lib/family.functions";
 
 type SessionCtx = {
   session: Session | null;
@@ -25,23 +24,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     /** Mark the account as active so automatic sync stays on (or resumes). */
     const markActive = () => {
       if (touched) return;
-      // Impersonated sessions must not fake activity for the real account.
-      if (isImpersonating()) return;
       touched = true;
       touchActivity().catch(() => {});
     };
 
-    /** Swap a linked secondary Google login into its primary account (once per user). */
-    const checkLinked = async (s: Session) => {
-      if (isImpersonating()) return;
-      const key = `safetube.linkedChecked.${s.user.id}`;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
+    /**
+     * Parent/kid sessions only: close sessions the family gate refuses
+     * (old shared magic-link sessions, password sessions). The console manages its own.
+     */
+    const checkLinked = async (_s: Session) => {
+      if (window.location.pathname.startsWith("/plataforma")) return;
       try {
-        const r = await resolveLinkedLogin();
-        if (r.tokenHash) {
-          const { error } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: r.tokenHash });
-          if (!error && r.email) localStorage.setItem("safetube.linkedEmail", r.email);
+        const r = await getFamilyMe();
+        if (!r.ok && (r.error === "relogin_required" || r.error === "password_session")) {
+          sessionStorage.setItem("safetube.reloginReason", r.error);
+          await supabase.auth.signOut({ scope: "local" });
         }
       } catch {
         // best-effort

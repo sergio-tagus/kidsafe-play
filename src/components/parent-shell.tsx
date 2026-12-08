@@ -1,32 +1,30 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { LanguageSwitcher } from "./language-switcher";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, ListChecks, LogOut, ArrowLeft, Tags, History, Gauge, UserCheck, HelpCircle, PlayCircle, RotateCcw, Link2 } from "lucide-react";
+import { LayoutDashboard, Users, ListChecks, LogOut, ArrowLeft, Tags, History, HelpCircle, PlayCircle, RotateCcw, Link2 } from "lucide-react";
 import { ScreenTimeAlertsBadge } from "./screen-time-alerts";
 import { ParentUnlockGuard } from "./parent-unlock-guard";
-import { useIsSuperAdmin } from "@/hooks/use-superadmin";
+import { useFamilyMe } from "@/hooks/use-family";
 import { OnboardingTour, openOnboardingTour } from "./onboarding-tour";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { resetOnboarding } from "@/lib/onboarding.functions";
 import { getParentUnlockStatus } from "@/lib/pin.functions";
-import { useImpersonation } from "@/lib/impersonation";
-import { isLovableClient } from "@/lib/lovable-host";
 
 export function ParentShell({ children }: { children: ReactNode }) {
   const { t, lang } = useI18n();
-  const linkedLabel = lang === "en" ? "Linked accounts" : lang === "pt" ? "Contas vinculadas" : "Cuentas vinculadas";
-  const [linkedEmail, setLinkedEmail] = useState<string | null>(null);
-  useEffect(() => setLinkedEmail(localStorage.getItem("safetube.linkedEmail")), []);
+  const familyLabel = lang === "en" ? "Family adults" : lang === "pt" ? "Adultos da família" : "Adultos de la familia";
+  const family = useFamilyMe();
+  const roleLabel = family.role === "owner"
+    ? (lang === "en" ? "Account holder" : lang === "pt" ? "Titular" : "Titular")
+    : family.role === "adult" ? (lang === "en" ? "Adult" : lang === "pt" ? "Adulto" : "Adulto") : null;
   const { signOut } = useSession();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
-  const { isSuperAdmin } = useIsSuperAdmin();
-  const { impersonation } = useImpersonation();
   const qc = useQueryClient();
   const resetFn = useServerFn(resetOnboarding);
   const reset = useMutation({
@@ -41,21 +39,13 @@ export function ParentShell({ children }: { children: ReactNode }) {
   const pinLocked = !!unlockStatus?.hasPin && !unlockStatus?.unlocked;
 
 
-  const [showImp, setShowImp] = useState(false);
-  useEffect(() => setShowImp(isLovableClient()), []);
   const nav = [
     { to: "/parent", label: t("parent.overview"), icon: LayoutDashboard, exact: true },
     { to: "/parent/children", label: t("parent.children"), icon: Users, exact: false },
     { to: "/parent/whitelist", label: t("parent.whitelist"), icon: ListChecks, exact: false },
     { to: "/parent/categories", label: t("parent.categories"), icon: Tags, exact: false },
     { to: "/parent/history", label: t("parent.history"), icon: History, exact: false },
-    { to: "/parent/linked-accounts", label: linkedLabel, icon: Link2, exact: false },
-    ...(isSuperAdmin
-      ? [
-          { to: "/parent/api-usage", label: t("parent.apiUsage"), icon: Gauge, exact: false },
-          ...(showImp ? [{ to: "/parent/impersonate", label: t("imp.nav"), icon: UserCheck, exact: false }] : []),
-        ]
-      : []),
+    { to: "/parent/family", label: familyLabel, icon: Link2, exact: false },
   ];
 
   return (
@@ -98,7 +88,7 @@ export function ParentShell({ children }: { children: ReactNode }) {
           <Link to="/" className="md:hidden text-2xl">🦄</Link>
           <Link to="/parent" hash="screen-time-alerts" className="md:hidden"><ScreenTimeAlertsBadge /></Link>
           <div className="flex-1 min-w-0 truncate text-xs text-muted-foreground">
-            {linkedEmail ? (lang === "en" ? "Signed in with: " : lang === "pt" ? "Entrou com: " : "Has entrado con: ") + linkedEmail : null}
+            {roleLabel}
           </div>
           <LanguageSwitcher />
           <DropdownMenu>
@@ -140,10 +130,19 @@ export function ParentShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
+        {family.legacyDual && (
+          <div role="alert" className="bg-amber-500/15 border-b border-amber-500/40 text-amber-200 text-sm px-4 py-2">
+            {lang === "en"
+              ? "This account is also SafeTube platform staff (dual identity). Create a dedicated platform account and remove this flag."
+              : lang === "pt"
+                ? "Esta conta também é equipa da plataforma SafeTube (dupla identidade). Crie uma conta de plataforma dedicada e retire esta marca."
+                : "Esta cuenta también es personal de la plataforma SafeTube (doble identidad). Crea una cuenta de plataforma dedicada y retira esta marca."}
+          </div>
+        )}
         <main className="flex-1 px-4 md:px-8 py-6">{children}</main>
       </div>
       <ParentUnlockGuard />
-      <OnboardingTour suspended={pinLocked || !!impersonation} />
+      <OnboardingTour suspended={pinLocked} />
     </div>
   );
 }

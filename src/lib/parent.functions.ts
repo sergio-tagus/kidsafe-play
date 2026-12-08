@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 import { requireParentUnlocked } from "@/lib/parent-unlock";
-import { requireSuperAdmin } from "@/lib/require-superadmin";
+import { requirePlatform, platformFamily, platformFamilyShape } from "@/lib/platform-auth";
 
 // ---------- child profiles ----------
 export const listChildProfiles = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("child_profiles")
@@ -71,7 +71,7 @@ export const deleteChildProfile = createServerFn({ method: "POST" })
 const categorySlug = z.string().min(1).max(60);
 
 export const listWhitelistChannels = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("whitelist_channels")
@@ -137,13 +137,14 @@ const manualChannelInput = z.object({
 });
 
 export const manualAddWhitelistChannel = createServerFn({ method: "POST" })
-  .middleware([requireParentUnlocked, requireSuperAdmin])
-  .inputValidator((d: unknown) => manualChannelInput.parse(d))
+  .middleware([requirePlatform("operations")])
+  .inputValidator((d: unknown) => manualChannelInput.extend(platformFamilyShape).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase
+    const fam = await platformFamily(context, data.familyId, data.reason, "manualAddWhitelistChannel");
+    const { data: row, error } = await fam.supabase
       .from("whitelist_channels")
       .insert({
-        parent_user_id: context.userId,
+        parent_user_id: fam.userId,
         youtube_channel_id: data.youtube_channel_id,
         channel_name: data.channel_name,
         channel_handle: data.channel_handle || null,
@@ -205,7 +206,7 @@ export const updateChannelLanguage = createServerFn({ method: "POST" })
 
 // ---------- videos ----------
 export const listChannelVideos = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ channelId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
@@ -389,7 +390,7 @@ export const dismissPendingUpdates = createServerFn({ method: "POST" })
 
 
 export const previewChannelFromUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ url: z.string().min(1).max(500) }).parse(d))
   .handler(async ({ data }) => {
     const { fetchChannel, fetchRecentUploads, inferCategory } = await import("@/lib/youtube.server");
@@ -564,18 +565,21 @@ export const importChannelFromUrl = createServerFn({ method: "POST" })
   });
 
 export const refreshChannelVideos = createServerFn({ method: "POST" })
-  .middleware([requireParentUnlocked, requireSuperAdmin])
+  .middleware([requirePlatform("operations")])
   .inputValidator((d: unknown) =>
     z.object({
+      ...platformFamilyShape,
       channelId: z.string().uuid(),
       videoLimit: z.number().int().min(1).max(500).default(200),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: ch, error } = await context.supabase
+    const fam = await platformFamily(context, data.familyId, data.reason, "refreshChannelVideos");
+    const { data: ch, error } = await fam.supabase
       .from("whitelist_channels")
       .select("id, youtube_channel_id")
       .eq("id", data.channelId)
+      .eq("parent_user_id", fam.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!ch) throw new Error("Channel not found");
@@ -588,22 +592,22 @@ export const refreshChannelVideos = createServerFn({ method: "POST" })
     const { result: imported, meter } = await withYtMeter(async () => {
       const yt = await fetchChannel(ch.youtube_channel_id);
       return importVideosForChannel(
-        context.supabase,
-        context.userId,
+        fam.supabase,
+        fam.userId,
         ch.id,
         yt.uploadsPlaylistId,
         data.videoLimit,
       );
     });
-    await recordUsage(context.supabase, context.userId, meter, ch.id);
-    await logSyncRun(context.supabase, context.userId, {
+    await recordUsage(fam.supabase, fam.userId, meter, ch.id);
+    await logSyncRun(fam.supabase, fam.userId, {
       source: "manual",
       startedAt,
       channelsProcessed: 1,
       videosImported: imported,
       unitsUsed: meter.units,
     });
-    await context.supabase
+    await fam.supabase
       .from("whitelist_channels")
       .update({ last_synced_at: new Date().toISOString() } as never)
       .eq("id", ch.id);
@@ -617,19 +621,22 @@ export const refreshChannelVideos = createServerFn({ method: "POST" })
  * mode "auto": metadata differences are applied immediately.
  */
 export const bulkUpdateChannel = createServerFn({ method: "POST" })
-  .middleware([requireParentUnlocked, requireSuperAdmin])
+  .middleware([requirePlatform("operations")])
   .inputValidator((d: unknown) =>
     z.object({
+      ...platformFamilyShape,
       channelId: z.string().uuid(),
       mode: z.enum(["review", "auto"]),
       videoLimit: z.number().int().min(1).max(500).default(200),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: ch, error } = await context.supabase
+    const fam = await platformFamily(context, data.familyId, data.reason, "bulkUpdateChannel");
+    const { data: ch, error } = await fam.supabase
       .from("whitelist_channels")
       .select("*")
       .eq("id", data.channelId)
+      .eq("parent_user_id", fam.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!ch) throw new Error("Channel not found");
@@ -648,8 +655,8 @@ export const bulkUpdateChannel = createServerFn({ method: "POST" })
       };
       const diff = buildChannelDiff(ch as any, incoming);
       const imported = await importVideosForChannel(
-        context.supabase,
-        context.userId,
+        fam.supabase,
+        fam.userId,
         (ch as any).id,
         yt.uploadsPlaylistId,
         data.videoLimit,
@@ -668,13 +675,13 @@ export const bulkUpdateChannel = createServerFn({ method: "POST" })
         patch['pending_updates_at'] = new Date().toISOString();
       }
     }
-    const { error: upErr } = await context.supabase
+    const { error: upErr } = await fam.supabase
       .from("whitelist_channels")
       .update(patch as never)
       .eq("id", (ch as any).id);
     if (upErr) throw new Error(upErr.message);
 
-    await recordUsage(context.supabase, context.userId, meter, (ch as any).id);
+    await recordUsage(fam.supabase, fam.userId, meter, (ch as any).id);
 
     return {
       channelId: (ch as any).id as string,
@@ -687,9 +694,10 @@ export const bulkUpdateChannel = createServerFn({ method: "POST" })
 
 /** Persist a summary row for a completed bulk run. */
 export const logBulkSyncRun = createServerFn({ method: "POST" })
-  .middleware([requireParentUnlocked, requireSuperAdmin])
+  .middleware([requirePlatform("operations")])
   .inputValidator((d: unknown) =>
     z.object({
+      ...platformFamilyShape,
       startedAt: z.string(),
       channelsProcessed: z.number().int().min(0),
       videosImported: z.number().int().min(0),
@@ -698,8 +706,9 @@ export const logBulkSyncRun = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    const fam = await platformFamily(context, data.familyId, data.reason, "logBulkSyncRun");
     const { logSyncRun } = await import("@/lib/api-usage.server");
-    await logSyncRun(context.supabase, context.userId, {
+    await logSyncRun(fam.supabase, fam.userId, {
       source: "bulk",
       startedAt: data.startedAt,
       channelsProcessed: data.channelsProcessed,

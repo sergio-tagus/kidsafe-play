@@ -17,11 +17,10 @@ import { Route as TvSimulatorRouteImport } from './routes/tv-simulator'
 import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
 import { Route as AuthenticatedTvLinkRouteImport } from './routes/_authenticated/tv-link'
 import { Route as AuthenticatedParentIndexRouteImport } from './routes/_authenticated/parent/index'
-import { Route as AuthenticatedParentApiUsageRouteImport } from './routes/_authenticated/parent/api-usage'
 import { Route as AuthenticatedParentCategoriesRouteImport } from './routes/_authenticated/parent/categories'
 import { Route as AuthenticatedParentChildrenRouteImport } from './routes/_authenticated/parent/children'
+import { Route as AuthenticatedParentFamilyRouteImport } from './routes/_authenticated/parent/family'
 import { Route as AuthenticatedParentHistoryRouteImport } from './routes/_authenticated/parent/history'
-import { Route as AuthenticatedParentImpersonateRouteImport } from './routes/_authenticated/parent/impersonate'
 import { Route as AuthenticatedParentLinkedAccountsRouteImport } from './routes/_authenticated/parent/linked-accounts'
 import { Route as AuthenticatedParentResetPinRouteImport } from './routes/_authenticated/parent/reset-pin'
 import { Route as AuthenticatedParentUnlockRouteImport } from './routes/_authenticated/parent/unlock'
@@ -79,12 +78,6 @@ const AuthenticatedParentIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedParentRouteRoute,
   } as any)
-const AuthenticatedParentApiUsageRoute =
-  AuthenticatedParentApiUsageRouteImport.update({
-    id: '/api-usage',
-    path: '/api-usage',
-    getParentRoute: () => AuthenticatedParentRouteRoute,
-  } as any)
 const AuthenticatedParentCategoriesRoute =
   AuthenticatedParentCategoriesRouteImport.update({
     id: '/categories',
@@ -97,16 +90,16 @@ const AuthenticatedParentChildrenRoute =
     path: '/children',
     getParentRoute: () => AuthenticatedParentRouteRoute,
   } as any)
+const AuthenticatedParentFamilyRoute =
+  AuthenticatedParentFamilyRouteImport.update({
+    id: '/family',
+    path: '/family',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
 const AuthenticatedParentHistoryRoute =
   AuthenticatedParentHistoryRouteImport.update({
     id: '/history',
     path: '/history',
-    getParentRoute: () => AuthenticatedParentRouteRoute,
-  } as any)
-const AuthenticatedParentImpersonateRoute =
-  AuthenticatedParentImpersonateRouteImport.update({
-    id: '/impersonate',
-    path: '/impersonate',
     getParentRoute: () => AuthenticatedParentRouteRoute,
   } as any)
 const AuthenticatedParentLinkedAccountsRoute =
@@ -207,11 +200,10 @@ export interface FileRoutesByFullPath {
   '/tv-simulator': typeof TvSimulatorRoute
   '/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/tv-link': typeof AuthenticatedTvLinkRoute
-  '/parent/api-usage': typeof AuthenticatedParentApiUsageRoute
   '/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/parent/family': typeof AuthenticatedParentFamilyRoute
   '/parent/history': typeof AuthenticatedParentHistoryRoute
-  '/parent/impersonate': typeof AuthenticatedParentImpersonateRoute
   '/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/parent/unlock': typeof AuthenticatedParentUnlockRoute
@@ -235,11 +227,10 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/tv-simulator': typeof TvSimulatorRoute
   '/tv-link': typeof AuthenticatedTvLinkRoute
-  '/parent/api-usage': typeof AuthenticatedParentApiUsageRoute
   '/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/parent/family': typeof AuthenticatedParentFamilyRoute
   '/parent/history': typeof AuthenticatedParentHistoryRoute
-  '/parent/impersonate': typeof AuthenticatedParentImpersonateRoute
   '/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/parent/unlock': typeof AuthenticatedParentUnlockRoute
@@ -266,11 +257,10 @@ export interface FileRoutesById {
   '/tv-simulator': typeof TvSimulatorRoute
   '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/_authenticated/tv-link': typeof AuthenticatedTvLinkRoute
-  '/_authenticated/parent/api-usage': typeof AuthenticatedParentApiUsageRoute
   '/_authenticated/parent/categories': typeof AuthenticatedParentCategoriesRoute
   '/_authenticated/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/_authenticated/parent/family': typeof AuthenticatedParentFamilyRoute
   '/_authenticated/parent/history': typeof AuthenticatedParentHistoryRoute
-  '/_authenticated/parent/impersonate': typeof AuthenticatedParentImpersonateRoute
   '/_authenticated/parent/linked-accounts': typeof AuthenticatedParentLinkedAccountsRoute
   '/_authenticated/parent/reset-pin': typeof AuthenticatedParentResetPinRoute
   '/_authenticated/parent/unlock': typeof AuthenticatedParentUnlockRoute
@@ -297,11 +287,10 @@ export interface FileRouteTypes {
     | '/tv-simulator'
     | '/parent'
     | '/tv-link'
-    | '/parent/api-usage'
     | '/parent/categories'
     | '/parent/children'
+    | '/parent/family'
     | '/parent/history'
-    | '/parent/impersonate'
     | '/parent/linked-accounts'
     | '/parent/reset-pin'
     | '/parent/unlock'
@@ -325,11 +314,10 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/tv-simulator'
     | '/tv-link'
-    | '/parent/api-usage'
     | '/parent/categories'
     | '/parent/children'
+    | '/parent/family'
     | '/parent/history'
-    | '/parent/impersonate'
     | '/parent/linked-accounts'
     | '/parent/reset-pin'
     | '/parent/unlock'
@@ -355,11 +343,10 @@ export interface FileRouteTypes {
     | '/tv-simulator'
     | '/_authenticated/parent'
     | '/_authenticated/tv-link'
-    | '/_authenticated/parent/api-usage'
     | '/_authenticated/parent/categories'
     | '/_authenticated/parent/children'
+    | '/_authenticated/parent/family'
     | '/_authenticated/parent/history'
-    | '/_authenticated/parent/impersonate'
     | '/_authenticated/parent/linked-accounts'
     | '/_authenticated/parent/reset-pin'
     | '/_authenticated/parent/unlock'
@@ -445,13 +432,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParentIndexRouteImport
       parentRoute: typeof AuthenticatedParentRouteRoute
     }
-    '/_authenticated/parent/api-usage': {
-      id: '/_authenticated/parent/api-usage'
-      path: '/api-usage'
-      fullPath: '/parent/api-usage'
-      preLoaderRoute: typeof AuthenticatedParentApiUsageRouteImport
-      parentRoute: typeof AuthenticatedParentRouteRoute
-    }
     '/_authenticated/parent/categories': {
       id: '/_authenticated/parent/categories'
       path: '/categories'
@@ -466,18 +446,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParentChildrenRouteImport
       parentRoute: typeof AuthenticatedParentRouteRoute
     }
+    '/_authenticated/parent/family': {
+      id: '/_authenticated/parent/family'
+      path: '/family'
+      fullPath: '/parent/family'
+      preLoaderRoute: typeof AuthenticatedParentFamilyRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
     '/_authenticated/parent/history': {
       id: '/_authenticated/parent/history'
       path: '/history'
       fullPath: '/parent/history'
       preLoaderRoute: typeof AuthenticatedParentHistoryRouteImport
-      parentRoute: typeof AuthenticatedParentRouteRoute
-    }
-    '/_authenticated/parent/impersonate': {
-      id: '/_authenticated/parent/impersonate'
-      path: '/impersonate'
-      fullPath: '/parent/impersonate'
-      preLoaderRoute: typeof AuthenticatedParentImpersonateRouteImport
       parentRoute: typeof AuthenticatedParentRouteRoute
     }
     '/_authenticated/parent/linked-accounts': {
@@ -589,11 +569,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedParentRouteRouteChildren {
-  AuthenticatedParentApiUsageRoute: typeof AuthenticatedParentApiUsageRoute
   AuthenticatedParentCategoriesRoute: typeof AuthenticatedParentCategoriesRoute
   AuthenticatedParentChildrenRoute: typeof AuthenticatedParentChildrenRoute
+  AuthenticatedParentFamilyRoute: typeof AuthenticatedParentFamilyRoute
   AuthenticatedParentHistoryRoute: typeof AuthenticatedParentHistoryRoute
-  AuthenticatedParentImpersonateRoute: typeof AuthenticatedParentImpersonateRoute
   AuthenticatedParentLinkedAccountsRoute: typeof AuthenticatedParentLinkedAccountsRoute
   AuthenticatedParentResetPinRoute: typeof AuthenticatedParentResetPinRoute
   AuthenticatedParentUnlockRoute: typeof AuthenticatedParentUnlockRoute
@@ -604,11 +583,10 @@ interface AuthenticatedParentRouteRouteChildren {
 
 const AuthenticatedParentRouteRouteChildren: AuthenticatedParentRouteRouteChildren =
   {
-    AuthenticatedParentApiUsageRoute: AuthenticatedParentApiUsageRoute,
     AuthenticatedParentCategoriesRoute: AuthenticatedParentCategoriesRoute,
     AuthenticatedParentChildrenRoute: AuthenticatedParentChildrenRoute,
+    AuthenticatedParentFamilyRoute: AuthenticatedParentFamilyRoute,
     AuthenticatedParentHistoryRoute: AuthenticatedParentHistoryRoute,
-    AuthenticatedParentImpersonateRoute: AuthenticatedParentImpersonateRoute,
     AuthenticatedParentLinkedAccountsRoute:
       AuthenticatedParentLinkedAccountsRoute,
     AuthenticatedParentResetPinRoute: AuthenticatedParentResetPinRoute,

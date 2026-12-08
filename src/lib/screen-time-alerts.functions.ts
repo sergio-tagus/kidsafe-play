@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 import { requireParentUnlocked } from "@/lib/parent-unlock";
 import { extendBonus } from "@/lib/screen-time";
 
 export const listScreenTimeAlerts = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("screen_time_alerts")

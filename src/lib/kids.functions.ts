@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 import { effectiveLimit } from "@/lib/screen-time";
 
 // SafeVideo is the canonical DTO for anything shown to a kid.
@@ -62,7 +62,7 @@ function mapRow(row: any): SafeVideo {
 }
 
 export const listSafeVideos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => filterInput.parse(d))
   .handler(async ({ data, context }): Promise<SafeVideo[]> => {
     await assertChildOwned(context.supabase, data.childId);
@@ -110,7 +110,7 @@ export const listSafeVideos = createServerFn({ method: "POST" })
   });
 
 export const getSafeVideo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid(), videoId: z.string().min(6).max(20) }).parse(d))
   .handler(async ({ data, context }): Promise<SafeVideo | null> => {
     await assertChildOwned(context.supabase, data.childId);
@@ -126,7 +126,7 @@ export const getSafeVideo = createServerFn({ method: "POST" })
 
 // Approved channels the kid can browse
 export const listApprovedChannels = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("whitelist_channels")
@@ -139,7 +139,7 @@ export const listApprovedChannels = createServerFn({ method: "GET" })
 
 // ---------- Favorites ----------
 export const listFavorites = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<SafeVideo[]> => {
     await assertChildOwned(context.supabase, data.childId);
@@ -161,7 +161,7 @@ export const listFavorites = createServerFn({ method: "POST" })
   });
 
 export const toggleFavorite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid(), videoId: z.string().min(6).max(20) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertChildOwned(context.supabase, data.childId);
@@ -183,7 +183,7 @@ export const toggleFavorite = createServerFn({ method: "POST" })
   });
 
 export const isFavorite = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid(), videoId: z.string().min(6).max(20) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertChildOwned(context.supabase, data.childId);
@@ -198,7 +198,7 @@ export const isFavorite = createServerFn({ method: "POST" })
 
 // ---------- History ----------
 export const listHistory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid(), limit: z.number().int().min(1).max(60).default(30) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertChildOwned(context.supabase, data.childId);
@@ -223,7 +223,7 @@ export const listHistory = createServerFn({ method: "POST" })
   });
 
 export const listContinueWatching = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<SafeVideo[]> => {
     await assertChildOwned(context.supabase, data.childId);
@@ -254,7 +254,7 @@ export const listContinueWatching = createServerFn({ method: "POST" })
 /** The player sends one tick every 15 s; each tick counts exactly this much. */
 const WATCH_TICK_SECONDS = 15;
 export const recordWatchTick = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) =>
     z.object({
       childId: z.string().uuid(),
@@ -328,7 +328,7 @@ export const recordWatchTick = createServerFn({ method: "POST" })
   });
 
 export const checkScreenTime = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => z.object({ childId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertChildOwned(context.supabase, data.childId);
@@ -362,7 +362,7 @@ export const checkScreenTime = createServerFn({ method: "POST" })
 
 // ---------- Parent stats ----------
 export const getParentStats = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     // Get all owned children
     const { data: kids } = await context.supabase

@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 import { requireParentUnlocked } from "@/lib/parent-unlock";
-import { requireSuperAdmin } from "@/lib/require-superadmin";
+import { requirePlatform, platformFamily, platformFamilyShape } from "@/lib/platform-auth";
 
 /** Only "off" and the biweekly (14-day) cycle are offered now. */
 const FREQ = ["off", "biweekly"] as const;
 
 export const getSyncSettings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("sync_settings")
@@ -28,13 +28,14 @@ export const getSyncSettings = createServerFn({ method: "GET" })
   });
 
 export const upsertSyncSettings = createServerFn({ method: "POST" })
-  .middleware([requireParentUnlocked, requireSuperAdmin])
-  .inputValidator((d: unknown) => z.object({ frequency: z.enum(FREQ) }).parse(d))
+  .middleware([requirePlatform("operations")])
+  .inputValidator((d: unknown) => z.object({ ...platformFamilyShape, frequency: z.enum(FREQ) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    const fam = await platformFamily(context, data.familyId, data.reason, "upsertSyncSettings");
+    const { error } = await fam.supabase
       .from("sync_settings")
       .upsert(
-        { parent_user_id: context.userId, frequency: data.frequency } as never,
+        { parent_user_id: fam.userId, frequency: data.frequency } as never,
         { onConflict: "parent_user_id" },
       );
     if (error) throw new Error(error.message);
@@ -46,7 +47,7 @@ export const upsertSyncSettings = createServerFn({ method: "POST" })
  * had been paused after 10+ days without activity.
  */
 export const touchActivity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data: current } = await context.supabase
       .from("sync_settings")

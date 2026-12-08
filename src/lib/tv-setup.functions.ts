@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily } from "@/lib/family-auth";
 
 /** Whether the parent still needs to create a PIN and/or add channels (drives the TV welcome screen). */
 export const getTvSetupStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const [pin, channels] = await Promise.all([
       context.supabase.from("parent_pins").select("user_id").eq("user_id", context.userId).maybeSingle(),

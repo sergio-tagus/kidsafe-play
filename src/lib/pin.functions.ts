@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireFamily, requireFamilyOwner } from "@/lib/family-auth";
 import { PARENT_UNLOCK_WINDOW_MS } from "@/lib/parent-unlock";
 
 const pinSchema = z.object({ pin: z.string().regex(/^\d{4}$/, "PIN must be 4 digits") });
 
 export const hasPin = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("parent_pins")
@@ -19,7 +19,7 @@ export const hasPin = createServerFn({ method: "GET" })
   });
 
 export const getParentUnlockStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("parent_pins")
@@ -45,7 +45,7 @@ function recentEmailLinkSignIn(claims: any): boolean {
 }
 
 export const setPin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamilyOwner])
   .inputValidator((d: unknown) => z.object({ pin: pinSchema.shape.pin, currentPin: pinSchema.shape.pin.optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -67,7 +67,7 @@ export const setPin = createServerFn({ method: "POST" })
   });
 
 export const verifyPin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .inputValidator((d: unknown) => pinSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
@@ -90,7 +90,7 @@ export const verifyPin = createServerFn({ method: "POST" })
   });
 
 export const lockParent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamily])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin
@@ -101,7 +101,7 @@ export const lockParent = createServerFn({ method: "POST" })
   });
 
 export const requestPinReset = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireFamilyOwner])
   .handler(async ({ context }) => {
     // Uses Supabase's built-in magic-link email. On click, the user lands
     // signed-in back on the app, and can set a new PIN in /parent/reset-pin.
