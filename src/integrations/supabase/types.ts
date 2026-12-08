@@ -132,6 +132,37 @@ export type Database = {
         }
         Relationships: []
       }
+      family_members: {
+        Row: {
+          created_at: string
+          family_id: string
+          id: string
+          invited_email: string | null
+          role: string
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          family_id: string
+          id?: string
+          invited_email?: string | null
+          role: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          family_id?: string
+          id?: string
+          invited_email?: string | null
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           child_profile_id: string
@@ -243,6 +274,93 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_access_log: {
+        Row: {
+          action: string
+          actor_level: string | null
+          actor_user_id: string
+          created_at: string
+          details: Json | null
+          family_id: string | null
+          id: string
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_level?: string | null
+          actor_user_id: string
+          created_at?: string
+          details?: Json | null
+          family_id?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          actor_level?: string | null
+          actor_user_id?: string
+          created_at?: string
+          details?: Json | null
+          family_id?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      platform_staff: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          legacy_dual_identity: boolean
+          level: string
+          notes: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          legacy_dual_identity?: boolean
+          level: string
+          notes?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          legacy_dual_identity?: boolean
+          level?: string
+          notes?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -348,6 +466,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      support_grants: {
+        Row: {
+          created_at: string
+          expires_at: string
+          family_id: string
+          granted_by: string
+          id: string
+          reason: string | null
+          revoked_at: string | null
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          family_id: string
+          granted_by: string
+          id?: string
+          reason?: string | null
+          revoked_at?: string | null
+          starts_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          family_id?: string
+          granted_by?: string
+          id?: string
+          reason?: string | null
+          revoked_at?: string | null
+          starts_at?: string
+        }
+        Relationships: []
       }
       sync_settings: {
         Row: {
@@ -667,6 +819,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      effective_family_id: { Args: { _user: string }; Returns: string }
+      has_platform_level: {
+        Args: { _min_level: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -685,6 +842,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      is_family_member: { Args: { _family: string }; Returns: boolean }
+      is_family_member_of: {
+        Args: { _family: string; _user: string }
+        Returns: boolean
+      }
+      platform_level_rank: { Args: { _level: string }; Returns: number }
       search_users: {
         Args: { term: string }
         Returns: {
@@ -693,6 +856,10 @@ export type Database = {
           id: string
           name: string
         }[]
+      }
+      transfer_family_ownership: {
+        Args: { _family: string; _from: string; _to: string }
+        Returns: undefined
       }
     }
     Enums: {

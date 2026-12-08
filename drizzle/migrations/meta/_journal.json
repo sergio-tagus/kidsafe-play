@@ -50,6 +50,20 @@
       "when": 1793916878971,
       "tag": "0006_screen_time_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796726181742,
+      "tag": "0007_families_and_platform_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796726207432,
+      "tag": "0008_family_membership_on_signup",
+      "breakpoints": true
     }
   ]
 }
